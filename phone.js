@@ -40,18 +40,21 @@
     placesBtn.classList.toggle('alert', busy);
   }, 1000);
 
-  // fullscreen does not exist on iPhones, and an app on the home screen is full screen already
   // ---------- FULLSCREEN (user, 2026-12-19) ----------
   // Android: the FULL button and START go full screen (and keep the phone upright). iPhone browsers cannot do that for
   // a web page: there the button explains Add to Home Screen, which opens the game full screen with its own icon.
   // Already opened from the home screen = full screen: the button goes away.
+  // It STAYS full screen (user): once chosen it is remembered (FULL_KEY), and when the phone drops out of full screen
+  // (a place, the back gesture, the phone locking), the next tap anywhere brings it back. EXIT FULL forgets it.
   const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   const de = document.documentElement, canFull = !!(de.requestFullscreen || de.webkitRequestFullscreen);
   const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-  const full = $('fullBtn');
+  const full = $('fullBtn'), FULL_KEY = 'openthepresent-full';
+  let wantFull = false; try { wantFull = localStorage.getItem(FULL_KEY) === '1'; } catch (e) {}
+  function rememberFull(on) { wantFull = on; try { if (on) localStorage.setItem(FULL_KEY, '1'); else localStorage.removeItem(FULL_KEY); } catch (e) {} }
   function goFull() {
     if (standalone || isFull()) return;
-    if (canFull) { toggleFull(); setTimeout(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {} }, 300); return; }
+    if (canFull) { rememberFull(true); toggleFull(); setTimeout(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {} }, 300); return; }
     lockInfo('FULL SCREEN', iPhone
       ? ['On an iPhone the game goes full screen like a real app:', '1. Tap the Share button (the square with the arrow) at the bottom of Safari.', '2. Tap "Add to Home Screen", then "Add".', '3. Open the game with its present icon on your home screen. No browser bars!']
       : ['Your browser cannot show this page full screen.', 'Open the browser menu and choose "Add to Home screen" or "Install app", then open the game from its icon.']);
@@ -60,19 +63,23 @@
     if (standalone) full.style.display = 'none';
     else {
       full.textContent = 'FULL'; bar.insertBefore(full, moreBtn);   // in the bottom bar, always easy to find
-      full.addEventListener('click', e => { if (!canFull) { e.stopImmediatePropagation(); goFull(); } }, true);
+      full.addEventListener('click', e => { if (!canFull) { e.stopImmediatePropagation(); goFull(); } else rememberFull(!isFull()); }, true);
       document.addEventListener('fullscreenchange', () => { full.textContent = isFull() ? 'EXIT FULL' : 'FULL'; });
       document.addEventListener('webkitfullscreenchange', () => { full.textContent = isFull() ? 'EXIT FULL' : 'FULL'; });
     }
   }
   // tapping START (or the present on the title) also goes full screen where the phone allows it
+  // and when full screen was chosen but got lost, the next tap anywhere goes back to it (a tap is needed: browsers only allow it then)
+  window.addEventListener('pointerup', e => { if (wantFull && canFull && !standalone && !isFull() && e.target !== full) goFull(); }, true);
   for (const id of ['startBtn', 'titleC']) { const el = $(id); if (el) el.addEventListener('click', () => { if (canFull) goFull(); }); }
 
   // ---------- touch words and no zooming ----------
-  const hint = $('hint');
-  const tap = () => { if (/[Cc]lick/.test(hint.textContent)) hint.textContent = hint.textContent.replace(/Click/g, 'Tap').replace(/click/g, 'tap'); };
-  if (window.MutationObserver) new MutationObserver(tap).observe(hint, { childList: true, characterData: true, subtree: true });
-  tap();
+  // every text on the page: "Click" becomes "Tap" (hints, place messages, boxes), also texts the game writes later
+  const tapText = n => { if (n.nodeType === 3) { if (/[Cc]lick/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/Click/g, 'Tap').replace(/click/g, 'tap'); }
+    else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|CANVAS)$/.test(n.tagName)) for (const c of n.childNodes) tapText(c); };
+  if (window.MutationObserver) new MutationObserver(ms => { for (const m of ms) { tapText(m.target); for (const n of m.addedNodes) tapText(n); } })
+    .observe(document.body, { childList: true, characterData: true, subtree: true });
+  tapText(document.body);
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
 

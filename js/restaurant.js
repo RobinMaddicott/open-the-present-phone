@@ -107,6 +107,8 @@ function restFinish() {
   }
   dBanner.classList.add('show'); restInfo();
 }
+// click the dish (or anywhere on the kitchen) when it is done: it goes away and the pot is back (user, 2026-12-19)
+function restDismiss() { if (RS.phase !== 'done') return false; RS.phase = 'idle'; dBanner.classList.remove('show'); restInfo(); return true; }
 function restUpdate(dt) {
   RS.t += dt;
   if (RS.phase === 'cook' || RS.phase === 'show') {
@@ -213,6 +215,7 @@ function restInfo() {
   chancesEl.innerHTML = 'Dish chances: ' + RAR_ORDER.map((r, i) => ch[i] > 0 ? '<span style="color:' + RARITY[r].css + '">' + RARITY[r].label + ' ' +
     (ch[i] < 0.01 ? '<1' : Math.round(ch[i] * 100)) + '%</span>' : '').filter(Boolean).join(' ');
   if (RS.phase === 'idle') restMsg.textContent = 'Press COOK! (or Space)';
+  else if (RS.phase === 'done') restMsg.textContent = 'Click the dish to clear it, or press COOK! again.';
 }
 // a scene picture (kitchen, beach) as big as the screen allows, at a whole-number zoom (crisp); wrap = its box
 // that holds the buttons and text on top of it
@@ -290,6 +293,7 @@ bookBtn.addEventListener('click', e => { e.stopPropagation(); bookOpen(); });
 bookClose.addEventListener('click', e => { e.stopPropagation(); book.classList.remove('show'); });
 restClose.addEventListener('click', e => { e.stopPropagation(); restLeave(); });
 window.addEventListener('resize', () => { if (restOpen()) sizeKitchen(); });
+kitWrap.addEventListener('click', e => { e.stopPropagation(); if (restDismiss()) sfx('click'); });
 
 Object.assign(window.GAME, { restEnter, restLeave, restHire, restFire, restStaff, restChances, pickDish, restCook, restWatch,
-  staffOpen, bookOpen, restOpen, get rest() { return RS; } });
+  staffOpen, bookOpen, restOpen, restDismiss, get rest() { return RS; } });
