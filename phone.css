@@ -31,18 +31,24 @@ html.phone button.locked::after { font-size: 13px; }
 
 /* places (scenes): picture across the width, buttons above, text below, scroll if needed */
 html.phone .scene { align-items: flex-start; overflow-y: auto; }
-html.phone .swrap { width: 100vw !important; height: auto !important; min-height: 100%; font-size: 15px !important; display: flex; flex-direction: column;
-  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
-html.phone .swrap canvas { height: auto; aspect-ratio: 16 / 9; order: 3; }
-html.phone .stop { position: static; order: 1; padding: 10px 6px 8px; }
-html.phone .stop h2 { display: block; margin: 0 0 8px; font-size: 21px; }
+/* the places are drawn TALL on the phone (places.js, 100 x 216): the picture fills the whole screen, the buttons
+   float on top (under the coin counter), the text at the bottom */
+html.phone .swrap { width: 100vw !important; height: 100% !important; font-size: 15px !important; overflow: hidden; }
+html.phone .swrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.phone .stop { position: absolute; top: 0; padding: calc(env(safe-area-inset-top) + 84px) 6px 0; }
+html.phone .stop h2 { display: block; margin: 0 0 6px; font-size: 21px; }
 html.phone .swrap button { font-size: 14px; padding: 11px 12px; margin: 3px; }
-html.phone #slogan { position: static; order: 2; width: 100%; padding: 4px 0; font-size: 13px; }
-html.phone .sbot { position: static; order: 4; padding: 10px 6px; }
-html.phone .sbot p { font-size: 14px; }
-html.phone .sban { font-size: 20px; max-width: 94%; }
-html.phone #beds .bed, html.phone .stand { font-size: 12px; }
-html.phone .swrap .bed button, html.phone .swrap .stand button { font-size: 12px; padding: 8px 4px; }
+html.phone #slogan { top: 33%; left: 0; width: 46%; font-size: 12px; }
+html.phone .sbot { position: absolute; bottom: 0; padding: 26px 6px calc(env(safe-area-inset-bottom) + 10px); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6) 30px); }
+html.phone .sbot p { font-size: 13px; }
+html.phone .sban { top: calc(env(safe-area-inset-top) + 170px); font-size: 19px; max-width: 94%; }
+html.phone #beds { grid-template-columns: repeat(6, 1fr); row-gap: 4px; }
+html.phone #beds .bed { grid-column: span 2; font-size: 12px; }
+html.phone #beds .bed:nth-child(4) { grid-column: 2 / span 2; }
+html.phone #galStands { grid-template-columns: 1fr 1fr; row-gap: 4px; }
+html.phone #galStands .stand:nth-child(3) { grid-column: 1 / span 2; }
+html.phone .stand { font-size: 12px; }
+html.phone .swrap .bed button, html.phone .swrap .stand button { font-size: 12px; padding: 7px 8px; }
 html.phone #credBox { display: inline-block; margin-top: 6px; font-size: 13px; }
 
 /* lists and boxes */
