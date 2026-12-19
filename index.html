@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Open the Present</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Open the Present">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="description" content="Open a present. Anything can be inside: 427 absurd things, a restaurant, a resort, mutations and more.">
+</head>
+<body>
+<div id="titleScr"><div id="titleWrap" class="swrap"><canvas id="titleC" width="160" height="90"></canvas>
+<h1 id="tTitle">OPEN THE PRESENT</h1>
+<button id="startBtn">START</button>
+<div id="slots" class="tpanel"><h2>CHOOSE A SAVE SLOT</h2><div id="slotList"></div><button id="slotsBack" class="tb">BACK</button></div>
+<div id="modePick" class="tpanel"><h2 id="modeT">NEW GAME</h2><p>How do you want to play?</p><div class="modes"><button id="modeFree" class="mode">FREE PLAY<span>Everything is open right away, like always.</span></button><button id="modeMain" class="mode">MAIN GAME<span>Start with only the present. Unlock every place one by one with coins and rare finds!</span></button></div><button id="modeBack" class="tb">BACK</button></div>
+<div id="delAsk" class="tpanel"><h2 id="delT">DELETE?</h2><p>Everything in this slot will be gone for ever!</p><button id="delYes" class="tb">YES, DELETE IT</button> <button id="delNo" class="tb">NO, KEEP IT</button></div>
+</div></div>
+<div id="loading"><h1>OPEN THE PRESENT</h1><canvas id="loadPic" width="72" height="54"></canvas><p>Wrapping presents... <span id="loadPct">0%</span></p><div id="loadOut"><div id="loadBar"></div></div></div>
+<div id="roomBox"><canvas id="room" width="72" height="54"></canvas></div>
+<h1 id="title">OPEN THE PRESENT</h1>
+<div id="stage"><canvas id="scr" width="72" height="54"></canvas></div>
+<div id="banner"><span id="rar"></span><span id="what"></span><span id="new">NEW!</span><div id="gain"></div></div>
+<div id="coins"><span class="coin"></span><span id="coinN">0</span></div>
+<div id="fly"></div>
+<p id="hint">Click the present!</p>
+<button id="mute" title="Sound on/off (M)">SOUND: ON</button>
+<button id="colBtn" title="Everything you have found (C)">COLLECTION 0/0</button>
+<button id="roomBtn" title="Living room background on/off (G)">ROOM: ON</button>
+<button id="fullBtn" title="Fullscreen on/off (F)">FULLSCREEN</button>
+<button id="menuBtn" title="Back to the title screen and the save slots">MENU</button>
+<button id="tradeBtn" title="Trade with friends (T)">TRADE</button>
+<button id="restBtn" title="Your restaurant (R)">RESTAURANT</button>
+<button id="customBtn" title="Make your own ??? thing for 10,000 coins (Q)">???</button>
+<button id="fuseBtn" title="The fuse machine: 3 things become 1 (U)">FUSE</button>
+<button id="mutBtn" title="The mutation lab: mutate a thing (X)">MUTATE</button>
+<button id="factBtn" title="The Pineapple factory (P)">PINEAPPLE</button>
+<button id="resortBtn" title="The resort: things relax and evolve (B)">RESORT</button>
+<button id="galBtn" title="The gallery: show off 3 things (A)">GALLERY</button>
+<div id="trade"><div id="tradeBox"><h2>TRADE WITH FRIENDS</h2>
+<div class="tcols">
+<div class="tcol"><h3>GIVE</h3><p>Pick what to give away. It leaves your collection!</p><div id="giveList"></div>
+<p>Coins: <input id="giveCoins" type="number" min="0" placeholder="0"></p>
+<button id="makeCode" class="tb">MAKE TRADE CODE</button>
+<textarea id="codeOut" readonly placeholder="Your code shows up here"></textarea>
+<button id="copyCode" class="tb">COPY CODE</button><p id="giveMsg"></p></div>
+<div class="tcol"><h3>GET</h3><p>Paste a code from a friend:</p>
+<textarea id="codeIn" placeholder="gift-..."></textarea>
+<button id="useCode" class="tb">GET IT!</button><p id="getMsg"></p></div>
+</div>
+<button id="tradeClose" class="tb">CLOSE</button></div></div>
+<div id="rest" class="scene"><div id="kitWrap" class="swrap"><canvas id="kit" width="160" height="90"></canvas>
+<div class="stop"><h2>RESTAURANT</h2><button id="cookBtn" class="tb">COOK!</button><button id="staffBtn" class="tb">CHOOSE WORKERS</button><button id="bookBtn" class="tb">RECIPE BOOK</button><button id="restClose" class="tb">LEAVE</button></div>
+<div id="dBanner" class="sban"><span id="dRar"></span><span id="dWhat"></span><span id="dNew">NEW!</span><div id="dGain"></div></div>
+<div class="sbot"><p id="crew"></p><p id="chances"></p><p id="restMsg"></p></div></div>
+<div id="staffPick" class="panel"><div class="pbox"><h2>CHOOSE 5 WORKERS <span id="staffN"></span></h2><p>Click a thing to hire it, click again to send it home. Rarer workers cook rarer dishes!</p><div id="staffGrid" class="grid"></div><button id="staffDone" class="tb">DONE</button></div></div>
+<div id="book" class="panel"><div class="pbox"><h2>RECIPE BOOK <span id="bookN"></span></h2><p>Click a dish you made to watch it again.</p><div id="bookGrid" class="grid"></div><button id="bookClose" class="tb">CLOSE</button></div></div>
+</div>
+<div id="resort" class="scene"><div id="beachWrap" class="swrap"><canvas id="beach" width="160" height="90"></canvas>
+<div class="stop"><h2>RESORT</h2><button id="resortClose" class="tb">LEAVE</button></div>
+<div id="eBanner" class="sban"><span id="eRar"></span><span id="eWhat"></span><span id="eNew">NEW!</span></div>
+<div class="sbot"><div id="beds"></div><p id="resortMsg"></p></div></div>
+<div id="bedPick" class="panel"><div class="pbox"><h2>WHO GETS A HOLIDAY?</h2><p>Pick a thing to relax on the sunbed. When it is done relaxing, it EVOLVES into a rarer form!</p><div id="bedGrid" class="grid"></div><button id="bedPickClose" class="tb">CANCEL</button></div></div>
+</div>
+<div id="fuse" class="scene"><div id="labWrap" class="swrap"><canvas id="lab" width="160" height="90"></canvas>
+<div class="stop"><h2>FUSE MACHINE</h2><button id="fuseGo" class="tb">FUSE! (100)</button><button id="fusePickBtn" class="tb">CHOOSE 3 THINGS</button><button id="fuseClose" class="tb">LEAVE</button></div>
+<div id="uBanner" class="sban"><span id="uRar"></span><span id="uWhat"></span><span id="uNew">NEW!</span></div>
+<div class="sbot"><p id="fuseSel"></p><p id="fuseMsg"></p></div></div>
+<div id="fusePick" class="panel"><div class="pbox"><h2>CHOOSE 3 THINGS TO FUSE <span id="fuseN"></span></h2><p>Click 3 things. They will be USED UP when you fuse them!</p><div id="fuseGrid" class="grid"></div><button id="fusePickDone" class="tb">DONE</button></div></div>
+</div>
+<div id="mutLab" class="scene"><div id="mlabWrap" class="swrap"><canvas id="mlab" width="160" height="90"></canvas>
+<div class="stop"><h2>MUTATION LAB</h2><button id="mutGo" class="tb">MUTATE! (100)</button><button id="mutPickBtn" class="tb">CHOOSE A THING</button><button id="mutClose" class="tb">LEAVE</button></div>
+<div id="xBanner" class="sban"><span id="xRar"></span><span id="xWhat"></span><span id="xNew">NEW!</span></div>
+<div class="sbot"><p id="mutSel"></p><p id="mutMsg"></p></div></div>
+<div id="mutPick" class="panel"><div class="pbox"><h2>CHOOSE A THING TO MUTATE</h2><p>Click a thing to put it in the vat. It will CHANGE for ever! (At most 3 mutations per thing.)</p><div id="mutGrid" class="grid"></div><button id="mutPickDone" class="tb">CANCEL</button></div></div>
+</div>
+<div id="factory" class="scene"><div id="fabWrap" class="swrap"><canvas id="fab" width="160" height="90"></canvas>
+<div id="slogan">Think Spiky.</div>
+<div class="stop"><h2>PINEAPPLE</h2><button id="sellBtn" class="tb">SELL!</button><button id="fstaffBtn" class="tb">WORKERS</button><button id="fupBtn" class="tb">UPGRADES</button><button id="factClose" class="tb">LEAVE</button><span id="credBox">CREDITS <span id="credN">0</span></span></div>
+<div id="pBanner" class="sban"><span id="pRar"></span><span id="pWhat"></span><div id="pGain"></div></div>
+<div class="sbot"><p id="fcrew"></p><p id="fstock"></p><p id="fmsg"></p></div></div>
+<div id="fstaffPick" class="panel"><div class="pbox"><h2>CHOOSE 5 WORKERS <span id="fstaffN"></span></h2><p>Click a thing to hire it, click again to send it home. Rarer workers make rarer gadgets! (Restaurant workers cannot work here too.)</p><div id="fstaffGrid" class="grid"></div><button id="fstaffDone" class="tb">DONE</button></div></div>
+<div id="fup" class="panel"><div class="pbox"><h2>UPGRADES <span id="fupN"></span></h2><p>Spend the credits you earn by selling gadgets.</p><div id="fupList"></div><button id="fupClose" class="tb">CLOSE</button></div></div>
+</div>
+<div id="gallery" class="scene"><div id="galWrap" class="swrap"><canvas id="gal" width="160" height="90"></canvas>
+<div class="stop"><h2>GALLERY</h2><button id="galClose" class="tb">LEAVE</button></div>
+<div class="sbot"><div id="galStands"></div><p id="galMsg"></p></div></div>
+<div id="galPick" class="panel"><div class="pbox"><h2 id="galPickT">CHOOSE A THING</h2><p>Click a thing to put it on the stand. It stays yours!</p><div id="galGrid" class="grid"></div><button id="galDown" class="tb">TAKE IT DOWN</button> <button id="galPickClose" class="tb">CANCEL</button></div></div>
+</div>
+<div id="unlockFx"><canvas id="unlockC" width="120" height="68"></canvas><div id="unlockT"></div></div>
+<div id="customFade"></div>
+<div id="customAsk" class="cwrap"><div class="cbox"><h2>10,000 COINS!</h2><p>Do you want to spend your 10,000 coins on a PERSONALISED thing?</p><p>You give it a name, you draw it, and it is yours forever. Its rarity: <b class="custom">???</b></p><button id="customYes" class="tb">YES!</button> <button id="customNo" class="tb">Not now</button></div></div>
+<div id="customMaker" class="cwrap"><div class="cbox wide"><h2>MAKE YOUR <span class="custom">???</span> THING</h2>
+<input id="customName" maxlength="24" placeholder="Type its name..." autocomplete="off">
+<div class="crow"><canvas id="customBoard" width="320" height="320"></canvas>
+<div class="cside"><div id="customCols"></div><canvas id="customPrev" width="40" height="40"></canvas><div id="customActs"></div>
+<div><button id="customUndo" class="tb">UNDO</button> <button id="customClear" class="tb">CLEAR</button></div></div></div>
+<p id="customMsg"></p><button id="customMake" class="tb">MAKE IT! (10,000 coins)</button> <button id="customCancel" class="tb">Cancel</button></div></div>
+<div id="intro"><div id="introBox"><h2 id="introT"></h2><div id="introP"></div><button id="introOk" class="tb">GOT IT!</button></div></div>
+<div id="daily" class="panel"><div class="pbox"><h2>DAILY REWARD</h2><div id="dailyDays"></div><p id="dailyMsg"></p><button id="dailyClaim" class="tb">OPEN YOUR GIFT!</button></div></div>
+<div id="col"><div id="colBox"><h2>COLLECTION</h2><div id="colGrid"></div><p id="colHint">Click a thing you found to watch it again. Click anywhere else to close.</p></div></div>
+<script src="js/sound.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/things.js"></script>
+<script src="js/more-things.js"></script>
+<script src="js/weird-things.js"></script>
+<script src="js/deep-things.js"></script>
+<script src="js/random-things.js"></script>
+<script src="js/silly-things.js"></script>
+<script src="js/wild-things.js"></script>
+<script src="js/mythic-things.js"></script>
+<script src="js/super-things.js"></script>
+<script src="js/food-fx.js"></script>
+<script src="js/dishes.js"></script>
+<script src="js/more-dishes.js"></script>
+<script src="js/weird-dishes.js"></script>
+<script src="js/super-dishes.js"></script>
+<script src="js/gadgets.js"></script>
+<script src="js/evos-first.js"></script>
+<script src="js/evos-more.js"></script>
+<script src="js/evos-weird.js"></script>
+<script src="js/evos-deep.js"></script>
+<script src="js/evos-random.js"></script>
+<script src="js/evos-silly.js"></script>
+<script src="js/evos-wild.js"></script>
+<script src="js/evos-mythic.js"></script>
+<script src="js/evos-super.js"></script>
+<script src="js/evolve.js"></script>
+<script src="js/fused.js"></script>
+<script src="js/room.js"></script>
+<script src="js/game.js"></script>
+<script src="js/trade.js"></script>
+<script src="js/custom.js"></script>
+<script src="js/mutations.js"></script>
+<script src="js/mutate.js"></script>
+<script src="js/restaurant.js"></script>
+<script src="js/resort.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/fuse.js"></script>
+<script src="js/factory.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/unlock.js"></script>
+<script src="js/title.js"></script>
+<script src="phone.js"></script>
+</body>
+</html>

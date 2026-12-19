@@ -1,0 +1,58 @@
+// PHONE VERSION (user, 2026-12-19): only in the phone build (node tools/phone.js -> dist/phone), loaded after all the
+// game's scripts. The game itself is the same; this file only changes how it is used on a phone:
+// - the long column of place buttons moves into a bottom bar: COLLECTION, PLACES (a sheet with big tiles), MORE
+//   (sound, room, fullscreen, menu). The buttons keep their ids, so locks, "ready!" texts and clicks still work.
+// - "Click" becomes "Tap" in the hint, no zooming by double-tap or pinch.
+// - the service worker (sw.js) keeps a copy on the phone, so it also plays offline and works as a home-screen app.
+(function () {
+  const $ = id => document.getElementById(id);
+  document.documentElement.classList.add('phone');
+
+  // ---------- sheets: a dark panel from the bottom with big buttons ----------
+  const sheets = [];
+  function makeSheet(id, title, ids) {
+    const s = document.createElement('div'), box = document.createElement('div'), h = document.createElement('h2'), grid = document.createElement('div'), x = document.createElement('button');
+    s.id = id; s.className = 'psheet'; box.className = 'psbox'; grid.className = 'psgrid'; h.textContent = title;
+    x.className = 'psclose'; x.textContent = 'CLOSE';
+    for (const i of ids) { const b = $(i); if (b) grid.appendChild(b); }
+    box.appendChild(h); box.appendChild(grid); box.appendChild(x); s.appendChild(box); document.body.appendChild(s);
+    s.addEventListener('click', e => { if (e.target === s || e.target === x) { e.stopPropagation(); closeSheets(); } });
+    grid.addEventListener('click', () => setTimeout(closeSheets, 0), true);   // a place was chosen: the sheet goes away
+    sheets.push(s); return s;
+  }
+  function closeSheets() { for (const s of sheets) s.classList.remove('show'); }
+  function openSheet(s) { closeSheets(); s.classList.add('show'); if (typeof sfx === 'function') { audioOn(); sfx('click'); } }
+
+  const places = makeSheet('placesSheet', 'PLACES', ['restBtn', 'resortBtn', 'galBtn', 'fuseBtn', 'mutBtn', 'factBtn', 'tradeBtn', 'customBtn']);
+  const more = makeSheet('moreSheet', 'MORE', ['mute', 'roomBtn', 'fullBtn', 'menuBtn']);
+
+  // ---------- the bottom bar ----------
+  const bar = document.createElement('div'); bar.id = 'phoneBar';
+  const placesBtn = document.createElement('button'), moreBtn = document.createElement('button');
+  placesBtn.id = 'placesBtn'; placesBtn.textContent = 'PLACES'; moreBtn.id = 'moreBtn'; moreBtn.textContent = 'MORE';
+  const col = $('colBtn'); if (col) bar.appendChild(col);
+  bar.appendChild(placesBtn); bar.appendChild(moreBtn); document.body.appendChild(bar);
+  placesBtn.addEventListener('click', e => { e.stopPropagation(); openSheet(places); });
+  moreBtn.addEventListener('click', e => { e.stopPropagation(); openSheet(more); });
+  // PLACES glows when something is waiting in there (an evolution, a gadget, a lock you can open)
+  setInterval(() => {
+    const busy = [...places.querySelectorAll('button')].some(b => b.classList.contains('ready') || b.classList.contains('canUnlock'));
+    placesBtn.classList.toggle('alert', busy);
+  }, 1000);
+
+  // fullscreen does not exist on iPhones, and an app on the home screen is full screen already
+  const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+  if (standalone || !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { const f = $('fullBtn'); if (f) f.style.display = 'none'; }
+
+  // ---------- touch words and no zooming ----------
+  const hint = $('hint');
+  const tap = () => { if (/[Cc]lick/.test(hint.textContent)) hint.textContent = hint.textContent.replace(/Click/g, 'Tap').replace(/click/g, 'tap'); };
+  if (window.MutationObserver) new MutationObserver(tap).observe(hint, { childList: true, characterData: true, subtree: true });
+  tap();
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+
+  // ---------- works offline and as a home-screen app ----------
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.dispatchEvent(new Event('resize'));   // the pictures size themselves for the phone layout
+})();

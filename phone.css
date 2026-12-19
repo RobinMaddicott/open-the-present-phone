@@ -1,0 +1,76 @@
+/* PHONE VERSION layout (only in the phone build, after style.css; phone.js adds class "phone" to <html>) */
+html.phone, html.phone body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; }
+html.phone button { touch-action: manipulation; }
+
+/* main screen: title, coins under it, banner, hint above the bottom bar */
+html.phone #title { top: calc(env(safe-area-inset-top) + 12px); font-size: 20px; letter-spacing: 2px; }
+html.phone #coins { top: calc(env(safe-area-inset-top) + 46px); left: 0; right: 0; margin: 0 auto; width: fit-content; font-size: 22px; padding: 4px 14px; }
+html.phone #banner { top: calc(env(safe-area-inset-top) + 98px); font-size: 20px; padding: 0 10px; box-sizing: border-box; }
+html.phone #hint { bottom: calc(env(safe-area-inset-bottom) + 86px); font-size: 17px; }
+
+/* the bottom bar */
+#phoneBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(0, 0, 0, 0), #000 35%); }
+#phoneBar button { position: static !important; flex: 1; min-width: 0; margin: 0; padding: 16px 4px; font-size: 14px; border-width: 3px; color: #fff;
+  background: #111a2e; border-color: #3a4570; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phoneBar #placesBtn { color: #fee761; border-color: #feae34; background: #2a1a08; }
+#phoneBar #placesBtn.alert { animation: lockGlow 0.7s ease-in-out infinite alternate; }
+#phoneBar #moreBtn { flex: 0.6; }
+html.phone button.locked::after { font-size: 13px; }
+
+/* the sheets with big tiles */
+.psheet { position: fixed; inset: 0; z-index: 8; display: none; align-items: flex-end; background: rgba(0, 0, 0, 0.6); }
+.psheet.show { display: flex; }
+.psbox { width: 100%; box-sizing: border-box; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); background: #0a0e1e; border-top: 3px solid #fee761;
+  animation: sheetUp 0.2s ease-out; max-height: 85vh; overflow-y: auto; }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.psbox h2 { margin: 0 0 12px; text-align: center; color: #fee761; letter-spacing: 4px; font-size: 20px; }
+.psgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.psgrid button { position: static !important; margin: 0; padding: 18px 6px; font-size: 15px; border-width: 3px; min-height: 64px; z-index: auto; }
+.psclose { position: static !important; display: block; width: 100%; margin-top: 12px; padding: 14px; font-size: 15px; color: #aaa; }
+
+/* places (scenes): picture across the width, buttons above, text below, scroll if needed */
+html.phone .scene { align-items: flex-start; overflow-y: auto; }
+html.phone .swrap { width: 100vw !important; height: auto !important; min-height: 100%; font-size: 15px !important; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+html.phone .swrap canvas { height: auto; aspect-ratio: 16 / 9; order: 3; }
+html.phone .stop { position: static; order: 1; padding: 10px 6px 8px; }
+html.phone .stop h2 { display: block; margin: 0 0 8px; font-size: 21px; }
+html.phone .swrap button { font-size: 14px; padding: 11px 12px; margin: 3px; }
+html.phone #slogan { position: static; order: 2; width: 100%; padding: 4px 0; font-size: 13px; }
+html.phone .sbot { position: static; order: 4; padding: 10px 6px; }
+html.phone .sbot p { font-size: 14px; }
+html.phone .sban { font-size: 20px; max-width: 94%; }
+html.phone #beds .bed, html.phone .stand { font-size: 12px; }
+html.phone .swrap .bed button, html.phone .swrap .stand button { font-size: 12px; padding: 8px 4px; }
+html.phone #credBox { display: inline-block; margin-top: 6px; font-size: 13px; }
+
+/* lists and boxes */
+html.phone #col, html.phone #trade, html.phone .panel { z-index: 6; }
+html.phone #colBox, html.phone #tradeBox, html.phone .pbox { padding: calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 20px); }
+html.phone #colGrid, html.phone .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+html.phone .card canvas { width: 80px; height: 80px; }
+html.phone .pbox .tb, html.phone #tradeBox button { position: static; padding: 12px 18px; font-size: 15px; }
+html.phone #introBox, html.phone .cbox { margin: 12px; padding: 18px 16px; }
+html.phone #customBoard { width: min(320px, 86vw); height: min(320px, 86vw); }
+html.phone .cside { width: 100%; }
+html.phone .dday { width: 84px; padding: 8px 4px; }
+
+/* title screen: the picture fills the middle, sky above and snow below */
+html.phone #titleWrap { width: 100vw !important; height: 100% !important; overflow: hidden; font-size: 15px !important;
+  background: linear-gradient(#0b0b24 50%, #dfe8f8 50%); }
+html.phone #titleC { position: absolute; top: 50%; left: 50%; width: auto; height: 62%; aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+html.phone #tTitle { top: calc(env(safe-area-inset-top) + 6%); font-size: 26px; line-height: 1.4; padding: 0 12px; }
+html.phone #startBtn { bottom: calc(env(safe-area-inset-bottom) + 7%); font-size: 22px; padding: 14px 44px; }
+html.phone .tpanel { top: calc(env(safe-area-inset-top) + 16%); left: 3%; right: 3%; max-height: 78%; font-size: 15px; }
+html.phone #slotList, html.phone .modes { flex-direction: column; }
+html.phone .slot { min-height: 0; }
+html.phone #titleScr .tpanel button { font-size: 15px; padding: 12px 18px; }
+
+/* the key animation text */
+html.phone #unlockT { bottom: calc(env(safe-area-inset-bottom) + 10%); }
+html.phone .ulName { font-size: 22px; }
+/* inside places the coin counter sits at the top: the place's name and buttons go under it */
+html.phone .stop { padding-top: calc(env(safe-area-inset-top) + 84px); }
+html.phone .sban { top: calc(env(safe-area-inset-top) + 150px); }
+#phoneBar #colBtn { font-size: 12px; white-space: normal; line-height: 1.3; padding: 9px 4px; }
