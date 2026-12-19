@@ -41,8 +41,32 @@
   }, 1000);
 
   // fullscreen does not exist on iPhones, and an app on the home screen is full screen already
+  // ---------- FULLSCREEN (user, 2026-12-19) ----------
+  // Android: the FULL button and START go full screen (and keep the phone upright). iPhone browsers cannot do that for
+  // a web page: there the button explains Add to Home Screen, which opens the game full screen with its own icon.
+  // Already opened from the home screen = full screen: the button goes away.
   const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
-  if (standalone || !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { const f = $('fullBtn'); if (f) f.style.display = 'none'; }
+  const de = document.documentElement, canFull = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+  const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const full = $('fullBtn');
+  function goFull() {
+    if (standalone || isFull()) return;
+    if (canFull) { toggleFull(); setTimeout(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {} }, 300); return; }
+    lockInfo('FULL SCREEN', iPhone
+      ? ['On an iPhone the game goes full screen like a real app:', '1. Tap the Share button (the square with the arrow) at the bottom of Safari.', '2. Tap "Add to Home Screen", then "Add".', '3. Open the game with its present icon on your home screen. No browser bars!']
+      : ['Your browser cannot show this page full screen.', 'Open the browser menu and choose "Add to Home screen" or "Install app", then open the game from its icon.']);
+  }
+  if (full) {
+    if (standalone) full.style.display = 'none';
+    else {
+      full.textContent = 'FULL'; bar.insertBefore(full, moreBtn);   // in the bottom bar, always easy to find
+      full.addEventListener('click', e => { if (!canFull) { e.stopImmediatePropagation(); goFull(); } }, true);
+      document.addEventListener('fullscreenchange', () => { full.textContent = isFull() ? 'EXIT FULL' : 'FULL'; });
+      document.addEventListener('webkitfullscreenchange', () => { full.textContent = isFull() ? 'EXIT FULL' : 'FULL'; });
+    }
+  }
+  // tapping START (or the present on the title) also goes full screen where the phone allows it
+  for (const id of ['startBtn', 'titleC']) { const el = $(id); if (el) el.addEventListener('click', () => { if (canFull) goFull(); }); }
 
   // ---------- touch words and no zooming ----------
   const hint = $('hint');
